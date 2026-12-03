@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyBloom — Read & Exam Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="ambient-bg"></div>
+
+  <!-- AUTH GATE (Persistent Firebase Gmail & Facebook Sign-In) -->
+  <section id="authGate" class="auth-gate hidden">
+    <div class="auth-shell">
+      <div class="auth-visual">
+        <div class="brand-lockup">
+          <div class="brand-icon">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <path d="M14 4C11 4 8.5 6.5 8.5 9.5C8.5 11.4 9.5 13 11 14C9.5 15 8.5 16.6 8.5 18.5C8.5 21.5 11 24 14 24C17 24 19.5 21.5 19.5 18.5C19.5 16.6 18.5 15 17 14C18.5 13 19.5 11.4 19.5 9.5C19.5 6.5 17 4 14 4Z" fill="white" fill-opacity="0.92"/>
+              <path d="M4 14C4 11 6.5 8.5 9.5 8.5C11.4 8.5 13 9.5 14 11C15 9.5 16.6 8.5 18.5 8.5C21.5 8.5 24 11 24 14C24 17 21.5 19.5 18.5 19.5C16.6 19.5 15 18.5 14 17C13 18.5 11.4 19.5 9.5 19.5C6.5 19.5 4 17 4 14Z" fill="white" fill-opacity="0.55"/>
+            </svg>
+          </div>
+          <span>StudyBloom</span>
+        </div>
+        <h1>Turn any textbook page into an interactive study & exam studio.</h1>
+        <p>Scan dense 2-column Bengali & English MCQ guidebooks, read distraction-free with hidden answers, and test yourself with instant score analytics synced across devices.</p>
+        <ul class="auth-highlights">
+          <li>2-Column High-Precision Guidebook Scanner</li>
+          <li>4-Corner Perspective Flatten & Shadow Cleanup</li>
+          <li>Cloud-Synced Study Library & Printable PDF Sheets</li>
+        </ul>
+      </div>
+
+      <div class="auth-card">
+        <h2>Welcome to StudyBloom</h2>
+        <p class="muted">Sign in once with Gmail or Facebook — your library and exam scores stay saved automatically.</p>
+
+        <div class="provider-buttons">
+          <button id="btnGoogleStart" class="social-btn google-btn" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24">
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.86-3c-.98.66-2.23 1.06-3.42 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            </svg>
+            <span>Continue with Gmail</span>
+          </button>
+
+          <button id="btnFacebookStart" class="social-btn facebook-btn" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+              <path d="M22.675 0H1.325C.593 0 0 .593 0 1.325v21.351C0 23.407.593 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.593 1.323-1.325V1.325C24 .593 23.407 0 22.675 0z"/>
+            </svg>
+            <span>Continue with Facebook</span>
+          </button>
+        </div>
+
+        <div id="authErrorBox" class="auth-error hidden"></div>
+        <p class="auth-footnote">You stay signed in automatically on this browser until you sign out.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APPLICATION -->
+  <div id="appShell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand-mini">
+        <div class="brand-dot"></div>
+        <span class="brand-name">StudyBloom</span>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="scanner" data-i18n="nav_scan">Scan Page</button>
+        <button class="nav-tab" data-tab="reader" data-i18n="nav_read">Read Mode</button>
+        <button class="nav-tab" data-tab="exam" data-i18n="nav_exam">Exam Mode</button>
+        <button class="nav-tab" data-tab="library" data-i18n="nav_library">My Library</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="langToggleBtn" class="chip-btn" title="Switch UI Language">বাংলা / EN</button>
+        <div class="user-badge">
+          <span id="userAvatar" class="avatar">S</span>
+          <span id="userNameDisplay" class="user-name">Student</span>
+          <button id="logoutBtn" class="logout-btn" title="Sign Out">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- TAB 1: SCANNER STUDIO -->
+      <section id="tab-scanner" class="tab-panel active">
+        <div class="scanner-grid">
+          <div class="glass-card upload-card">
+            <div class="card-header">
+              <div>
+                <h2 data-i18n="scan_title">Smart Document Scanner</h2>
+                <p class="muted" data-i18n="scan_sub">Upload textbook or 2-column MCQ guidebook photos for high-precision reading.</p>
+              </div>
+              <div class="header-tools">
+                <button id="openCameraBtn" class="secondary-btn">Live Camera</button>
+                <label class="primary-btn file-label">
+                  + Add Page
+                  <input id="fileInput" type="file" accept="image/*" multiple hidden />
+                </label>
+              </div>
+            </div>
+
+            <div id="dropZone" class="drop-zone">
+              <div class="drop-icon">📄</div>
+              <h3 data-i18n="drop_heading">Drop book pages here or click to browse</h3>
+              <p class="muted">Supports JPG, PNG, WebP • Dense 2-column Bengali & English pages</p>
+            </div>
+
+            <div id="pageQueueWrap" class="queue-wrap hidden">
+              <div class="queue-header">
+                <span id="queueCount">0 Pages Selected</span>
+                <button id="clearQueueBtn" class="text-danger-btn">Clear All</button>
+              </div>
+              <div id="pageQueue" class="page-queue"></div>
+            </div>
+
+            <div id="previewStage" class="preview-stage hidden">
+              <div class="preview-toolbar">
+                <button id="rotateLeftBtn" class="tool-btn">↺ Rotate 90°</button>
+                <button id="rotateRightBtn" class="tool-btn">↻ Rotate 90°</button>
+                <button id="toggleCropBtn" class="tool-btn">◰ 4-Corner Flatten</button>
+                <button id="applyCropBtn" class="primary-btn small hidden">Apply Flatten</button>
+                <button id="resetPreviewBtn" class="tool-btn">Reset</button>
+              </div>
+              <div class="canvas-wrapper">
+                <canvas id="previewCanvas"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <aside class="glass-card settings-card">
+            <div class="settings-top">
+              <h3 data-i18n="scan_settings">Scan Settings</h3>
+              <span id="backendStatusBadge" class="status-pill status-browser">Checking...</span>
+            </div>
+
+            <div class="setting-group">
+              <label>Optical Reader Engine</label>
+              <select id="engineSelect">
+                <option value="lens" selected>Google Lens Engine (Puppeteer Server — Best)</option>
+                <option value="browser">Browser Optical Reader (Direct on GitHub Pages)</option>
+              </select>
+            </div>
+
+            <div class="setting-group">
+              <label>Puppeteer Server URL (Optional)</label>
+              <div class="inline-field">
+                <input type="url" id="backendUrlInput" placeholder="http://localhost:3000" />
+                <button id="testBackendBtn" class="tool-btn small" type="button">Connect</button>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <label>Page Layout</label>
+              <select id="layoutSelect">
+                <option value="2" selected>2-Column MCQ Guidebook (Auto-Split Boost)</option>
+                <option value="1">Single Column / Full Page</option>
+              </select>
+            </div>
+
+            <div class="setting-group">
+              <label>Document Language</label>
+              <select id="languageSelect">
+                <option value="ben+eng" selected>বাংলা + English (Bilingual)</option>
+                <option value="ben">বাংলা (Bengali Only)</option>
+                <option value="eng">English Only</option>
+                <option value="hin">हिन्दी + English</option>
+                <option value="ara">العربية + English</option>
+              </select>
+            </div>
+
+            <div class="setting-group checkbox-row">
+              <label class="toggle-label">
+                <input type="checkbox" id="enhanceToggle" checked />
+                <span>Auto Shadow Removal & Sharpness Boost</span>
+              </label>
+            </div>
+
+            <button id="startScanBtn" class="primary-btn full-width large-btn" disabled>
+              Scan & Build Study Page
+            </button>
+
+            <div id="scanProgress" class="scan-progress hidden">
+              <div class="spinner"></div>
+              <div>
+                <strong id="scanStepTitle">Enhancing document...</strong>
+                <p id="scanStepDetail" class="muted">Splitting columns and extracting text cleanly</p>
+              </div>
+            </div>
+
+            <div id="scanNotice" class="scan-notice hidden"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TAB 2: READ MODE -->
+      <section id="tab-reader" class="tab-panel">
+        <div class="glass-card reader-toolbar-card">
+          <div class="reader-title-wrap">
+            <h2 id="readerDocTitle">No page scanned yet</h2>
+            <span id="readerDocMeta" class="badge">Ready</span>
+          </div>
+          <div class="reader-controls">
+            <select id="typeSpeedSelect" title="Auto-write speed">
+              <option value="fast">Write: Fast</option>
+              <option value="normal" selected>Write: Normal</option>
+              <option value="instant">Show Instantly</option>
+            </select>
+            <select id="themeSelect" title="Reading Theme">
+              <option value="light">Light Theme</option>
+              <option value="sepia">Sepia Paper</option>
+              <option value="dark">Dark Mode</option>
+            </select>
+            <button id="fontMinusBtn" class="tool-btn">A-</button>
+            <button id="fontPlusBtn" class="tool-btn">A+</button>
+            <button id="toggleAllAnswersBtn" class="secondary-btn">Show All Answers</button>
+            <button id="readAloudBtn" class="tool-btn">🔊 Read Aloud</button>
+            <button id="splitRefBtn" class="tool-btn">Split Photo</button>
+            <button id="editRawBtn" class="tool-btn">Edit Text</button>
+            <button id="downloadNotesPdfBtn" class="tool-btn">PDF Sheet</button>
+            <button id="goToExamBtn" class="primary-btn">Start Exam →</button>
+          </div>
+        </div>
+
+        <div id="readerWorkspace" class="reader-workspace">
+          <div id="refPhotoPane" class="glass-card ref-photo-pane hidden">
+            <div class="pane-label">Original Scanned Page</div>
+            <img id="refPhotoImg" alt="Scanned reference page" />
+          </div>
+
+          <div id="readingSurface" class="glass-card reading-surface theme-light">
+            <div class="empty-state" id="readerEmptyState">
+              <h3>Scan a page to start reading</h3>
+              <p class="muted">Extracted questions and notes will write themselves cleanly right here.</p>
+            </div>
+            <div id="readerContent" class="reader-content"></div>
+          </div>
+        </div>
+
+        <div id="rawEditorModal" class="modal hidden">
+          <div class="modal-card">
+            <h3>Edit Extracted Text & Re-Parse MCQs</h3>
+            <p class="muted">Fix any misread Bengali spelling or answer mark, then click Update.</p>
+            <textarea id="rawTextInput" rows="14"></textarea>
+            <div class="modal-actions">
+              <button id="cancelRawEditBtn" class="ghost-btn">Cancel</button>
+              <button id="saveRawEditBtn" class="primary-btn">Update & Re-Parse</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: EXAM MODE -->
+      <section id="tab-exam" class="tab-panel">
+        <div id="examEmptyState" class="glass-card empty-state">
+          <h3>No MCQ Questions Ready Yet</h3>
+          <p class="muted">Scan a guidebook page containing MCQs first to start your self-assessment exam.</p>
+        </div>
+
+        <div id="examContainer" class="exam-layout hidden">
+          <div class="exam-main">
+            <div class="glass-card exam-header-card">
+              <div>
+                <h2 id="examTitle">Practice Exam</h2>
+                <div class="exam-progress-bar">
+                  <div id="examProgressFill" class="exam-progress-fill"></div>
+                </div>
+              </div>
+              <div class="exam-stats">
+                <span class="stat-pill" id="examCounter">0 / 0 Answered</span>
+                <span class="stat-pill timer-pill" id="examTimer">00:00</span>
+                <label class="toggle-label compact">
+                  <input type="checkbox" id="instantCheckToggle" />
+                  <span>Instant Check</span>
+                </label>
+                <button id="downloadExamPdfBtn" class="tool-btn">Exam PDF</button>
+              </div>
+            </div>
+
+            <div id="scoreCard" class="glass-card score-card hidden">
+              <div class="score-ring-wrap">
+                <svg viewBox="0 0 120 120" class="score-ring">
+                  <circle cx="60" cy="60" r="52" class="ring-bg"></circle>
+                  <circle cx="60" cy="60" r="52" id="scoreRingFill" class="ring-fill"></circle>
+                </svg>
+                <div id="scorePercentText" class="score-percent">0%</div>
+              </div>
+              <div class="score-details">
+                <h3 id="scoreHeadline">Exam Completed</h3>
+                <p id="scoreSummaryText" class="muted"></p>
+                <div class="score-actions">
+                  <button class="filter-btn active" data-filter="all">All</button>
+                  <button class="filter-btn" data-filter="wrong">Wrong Only</button>
+                  <button class="filter-btn" data-filter="correct">Correct Only</button>
+                  <button id="retakeWrongBtn" class="secondary-btn">Retake Wrong Only</button>
+                  <button id="retakeAllBtn" class="primary-btn">Retake Full Exam</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="examQuestionsList" class="exam-questions-list"></div>
+
+            <div class="exam-footer">
+              <button id="submitExamBtn" class="primary-btn large-btn">Submit Exam & Check Score</button>
+            </div>
+          </div>
+
+          <aside class="glass-card exam-nav-card">
+            <h3>Question Map</h3>
+            <div id="questionNavGrid" class="question-nav-grid"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TAB 4: LIBRARY -->
+      <section id="tab-library" class="tab-panel">
+        <div class="glass-card">
+          <div class="card-header">
+            <div>
+              <h2>My Study Library</h2>
+              <p class="muted">Cloud-synced scans and your highest exam scores across devices.</p>
+            </div>
+            <input type="search" id="librarySearch" class="search-input" placeholder="Search saved pages..." />
+          </div>
+          <div id="libraryGrid" class="library-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- LIVE CAMERA MODAL -->
+  <div id="cameraModal" class="modal hidden">
+    <div class="modal-card camera-modal-card">
+      <h3>Live Document Camera</h3>
+      <div class="camera-viewport">
+        <video id="cameraVideo" autoplay playsinline></video>
+        <div class="camera-frame-guide"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="closeCameraBtn" class="ghost-btn">Close</button>
+        <button id="capturePhotoBtn" class="primary-btn">Capture Page</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Firebase Compat SDKs & Browser Optical Reader -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+  <script src="./js/firebaseConfig.js"></script>
+  <script src="./js/mcqParser.js"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/scanner.js"></script>
+  <script src="./js/reader.js"></script>
+  <script src="./js/exam.js"></script>
+</body>
+</html>
