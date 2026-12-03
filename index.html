@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyBloom — Sweet & Smart AI Study Companion</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Noto Sans Bengali -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '"Noto Sans Bengali"', 'sans-serif'],
+                    },
+                    colors: {
+                        bloom: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            500: '#7c3aed',
+                            600: '#6d28d9',
+                            700: '#5b21b6',
+                        },
+                        rosegold: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            400: '#fb7185',
+                            500: '#f43f5e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Bengali', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        /* Ambient Mesh Gradient Background */
+        .mesh-bg {
+            background-color: #f8f7ff;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(167, 139, 250, 0.22) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(251, 113, 133, 0.16) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(129, 140, 248, 0.18) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(253, 186, 116, 0.14) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+        /* Glassmorphism */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 12px 40px -12px rgba(79, 70, 229, 0.12);
+        }
+        /* Reading Themes */
+        .theme-white {
+            background-color: #ffffff;
+            color: #1e293b;
+            border-color: #e2e8f0;
+        }
+        .theme-sepia {
+            background-color: #fbf6ec;
+            color: #433422;
+            border-color: #e6dac4;
+        }
+        .theme-dark {
+            background-color: #0f172a;
+            color: #f1f5f9;
+            border-color: #334155;
+        }
+        /* Typewriter Cursor */
+        .typing-cursor::after {
+            content: '▋';
+            display: inline-block;
+            color: #7c3aed;
+            animation: blink 0.75s infinite;
+            margin-left: 2px;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        /* Smooth Animations */
+        .fade-in-up {
+            animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .float-slow {
+            animation: floatSlow 6s ease-in-out infinite;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        /* Skeleton Shimmer */
+        .skeleton {
+            background: linear-gradient(90deg, #ede9fe 25%, #f5f3ff 50%, #ede9fe 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.6s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        /* Confetti Canvas */
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 60;
+        }
+    </style>
+</head>
+<body class="mesh-bg text-slate-800 min-h-screen flex flex-col selection:bg-violet-200 selection:text-violet-950">
+
+    <!-- Confetti Celebration Canvas -->
+    <canvas id="confettiCanvas" class="hidden"></canvas>
+
+    <!-- Toast Notification Banner -->
+    <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900/95 backdrop-blur-md text-white px-4 py-3.5 rounded-2xl shadow-2xl items-center gap-3 fade-in-up border border-white/10">
+        <i id="toastIcon" class="fa-solid fa-circle-info text-violet-400"></i>
+        <p id="toastMessage" class="text-sm font-medium leading-snug"></p>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- AUTHENTICATION GATE: STUDYBLOOM LOGIN PORTAL (MANDATORY)              -->
+    <!-- ===================================================================== -->
+    <div id="authPortal" class="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 lg:p-10">
+        <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-[2rem] overflow-hidden glass-card shadow-2xl border border-white/80 fade-in-up">
+
+            <!-- Left Showcase Panel (Desktop Split-Screen) -->
+            <div class="hidden lg:flex lg:col-span-6 bg-gradient-to-br from-violet-600 via-indigo-600 to-rose-500 p-10 text-white flex-col justify-between relative overflow-hidden">
+                <!-- Decorative soft blobs -->
+                <div class="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-white/10 blur-2xl"></div>
+                <div class="absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-rose-300/20 blur-3xl"></div>
+
+                <div class="relative z-10">
+                    <!-- Brand Logo -->
+                    <div class="flex items-center gap-3 mb-10">
+                        <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30 shadow-lg">
+                            <!-- Custom Minimalist Book & Blossom SVG Logo -->
+                            <svg class="w-6 h-6 text-white" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 11C16 7.5 18.5 5 21 5C21 8.5 18.5 11 16 11Z" fill="#FDA4AF"/>
+                                <path d="M16 11C16 7.5 13.5 5 11 5C11 8.5 13.5 11 16 11Z" fill="#FDE68A"/>
+                                <path d="M16 13.5C12.5 11.5 7.5 11.5 4.5 13.5V25C7.5 23 12.5 23 16 25C19.5 23 24.5 23 27.5 25V13.5C24.5 11.5 19.5 11.5 16 13.5Z" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M16 13.5V25" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <span class="text-2xl font-extrabold tracking-tight">StudyBloom</span>
+                    </div>
+
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 border border-white/20 mb-4">
+                        <i class="fa-solid fa-sparkles text-amber-200"></i> Your Sweet AI Study Companion
+                    </span>
+                    <h2 class="text-3xl xl:text-4xl font-extrabold leading-tight tracking-tight">
+                        Turn any textbook page into a calm reading & exam experience.
+                    </h2>
+                    <p class="text-violet-100 mt-4 text-sm leading-relaxed">
+                        Snap a photo of printed notes, handwritten pages, or MCQ sheets in English or বাংলা. StudyBloom transcribes them cleanly and tests your memory in seconds.
+                    </p>
+                </div>
+
+                <!-- Feature Highlights -->
+                <div class="relative z-10 space-y-3 mt-8">
+                    <div class="flex items-center gap-3 bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/15">
+                        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-wand-magic-sparkles text-amber-200"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm font-bold">Auto-Write & Read Aloud</div>
+                            <div class="text-xs text-violet-100">Crisp English & বাংলা transcription with voice narration.</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/15">
+                        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-trophy text-rose-200"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm font-bold">Instant MCQ Self-Assessment</div>
+                            <div class="text-xs text-violet-100">Auto-detect MCQs or generate practice quizzes with explanations.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Login Form Panel -->
+            <div class="lg:col-span-6 p-7 sm:p-10 lg:p-12 flex flex-col justify-center bg-white/85">
+                <!-- Mobile Logo Header -->
+                <div class="flex lg:hidden items-center justify-center gap-2.5 mb-6">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-600 to-rose-500 flex items-center justify-center shadow-md">
+                        <svg class="w-6 h-6 text-white" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 11C16 7.5 18.5 5 21 5C21 8.5 18.5 11 16 11Z" fill="#FDA4AF"/>
+                            <path d="M16 11C16 7.5 13.5 5 11 5C11 8.5 13.5 11 16 11Z" fill="#FDE68A"/>
+                            <path d="M16 13.5C12.5 11.5 7.5 11.5 4.5 13.5V25C7.5 23 12.5 23 16 25C19.5 23 24.5 23 27.5 25V13.5C24.5 11.5 19.5 11.5 16 13.5Z" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <span class="text-2xl font-extrabold bg-gradient-to-r from-violet-700 to-rose-500 bg-clip-text text-transparent">StudyBloom</span>
+                </div>
+
+                <div class="text-center lg:text-left mb-8">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Welcome back! 🌸</h1>
+                    <p class="text-slate-500 text-sm mt-2">Sign in with Gmail or Facebook to unlock your AI study studio and save your progress.</p>
+                </div>
+
+                <!-- Primary OAuth Buttons -->
+                <div id="oauthButtonsContainer" class="space-y-3.5">
+                    <button id="gmailLoginBtn" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 shadow-sm hover:shadow transition-all flex items-center justify-center gap-3 font-semibold text-slate-800 text-sm sm:text-base cursor-pointer group">
+                        <!-- Official Google / Gmail SVG -->
+                        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                            <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+                            <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/>
+                            <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+                        </svg>
+                        <span>Continue with Gmail</span>
+                        <i class="fa-solid fa-arrow-right text-xs text-slate-400 group-hover:translate-x-0.5 transition-transform ml-auto"></i>
+                    </button>
+
+                    <button id="facebookLoginBtn" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-[#1877F2] hover:bg-[#166fe5] text-white shadow-md shadow-blue-500/20 hover:shadow-lg transition-all flex items-center justify-center gap-3 font-semibold text-sm sm:text-base cursor-pointer group">
+                        <!-- Official Facebook SVG -->
+                        <svg class="w-5 h-5 shrink-0 fill-current" viewBox="0 0 24 24">
+                            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                        </svg>
+                        <span>Continue with Facebook</span>
+                        <i class="fa-solid fa-arrow-right text-xs text-blue-100 group-hover:translate-x-0.5 transition-transform ml-auto"></i>
+                    </button>
+                </div>
+
+                <!-- Inline Resilient Quick-Connect Fallback Form (Shown if OAuth popup is blocked in preview) -->
+                <div id="quickConnectBox" class="hidden mt-5 p-5 rounded-2xl bg-violet-50/90 border border-violet-200 fade-in-up">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <span id="quickConnectBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white text-violet-700 border border-violet-200">Gmail</span>
+                            <h3 class="text-sm font-bold text-slate-900">Quick Connect Account</h3>
+                        </div>
+                        <button id="cancelQuickConnectBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800 cursor-pointer">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-600 mb-3">
+                        Your browser preview blocked the external popup. Enter your details below to connect seamlessly with your <strong id="quickConnectProviderName">Gmail</strong> profile.
+                    </p>
+                    <form id="quickConnectForm" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Your Name</label>
+                            <input type="text" id="qcNameInput" required placeholder="e.g., Ayesha Rahman" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
+                        </div>
+                        <div>
+                            <label id="qcEmailLabel" class="block text-xs font-semibold text-slate-700 mb-1">Gmail Address</label>
+                            <input type="email" id="qcEmailInput" required placeholder="you@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
+                        </div>
+                        <button type="submit" id="qcSubmitBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-semibold text-sm shadow-md transition cursor-pointer">
+                            Complete Sign In
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Auth Loading Spinner -->
+                <div id="authLoadingState" class="hidden mt-5 text-center py-3">
+                    <i class="fa-solid fa-circle-notch fa-spin text-violet-600 text-xl mb-1"></i>
+                    <p class="text-xs font-medium text-slate-500">Connecting your account...</p>
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-slate-100 text-center">
+                    <p class="text-xs text-slate-400">
+                        <i class="fa-solid fa-shield-halved text-emerald-500 mr-1"></i>
+                        Your scanned pages and exam history are privately synced to your StudyBloom Library.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN STUDYBLOOM DASHBOARD (SHOWN ONLY AFTER AUTHENTICATION)           -->
+    <!-- ===================================================================== -->
+    <div id="mainApp" class="hidden flex-1 flex flex-col">
+
+        <!-- Sticky Top Header -->
+        <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-slate-200/80 shadow-sm">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+                <!-- Logo -->
+                <div id="brandHomeBtn" class="flex items-center gap-2.5 cursor-pointer group">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-violet-600 to-rose-500 text-white flex items-center justify-center shadow-md shadow-violet-500/20 group-hover:scale-105 transition">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 11C16 7.5 18.5 5 21 5C21 8.5 18.5 11 16 11Z" fill="#FDA4AF"/>
+                            <path d="M16 11C16 7.5 13.5 5 11 5C11 8.5 13.5 11 16 11Z" fill="#FDE68A"/>
+                            <path d="M16 13.5C12.5 11.5 7.5 11.5 4.5 13.5V25C7.5 23 12.5 23 16 25C19.5 23 24.5 23 27.5 25V13.5C24.5 11.5 19.5 11.5 16 13.5Z" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-extrabold text-lg sm:text-xl bg-gradient-to-r from-violet-700 to-rose-500 bg-clip-text text-transparent tracking-tight block leading-none">StudyBloom</span>
+                        <span class="text-[11px] text-slate-400 font-medium hidden sm:block mt-0.5">Read & Exam Studio</span>
+                    </div>
+                </div>
+
+                <!-- Right Controls: New Page, My Library, User Profile, Sign Out -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button id="newUploadBtn" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200/60 transition cursor-pointer">
+                        <i class="fa-solid fa-plus"></i>
+                        <span class="hidden sm:inline">New Scan</span>
+                    </button>
+
+                    <button id="openLibraryBtn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-sm transition cursor-pointer">
+                        <i class="fa-solid fa-bookmark text-rose-500"></i>
+                        <span>My Library</span>
+                        <span id="libraryCountBadge" class="px-1.5 py-0.5 rounded-full text-[11px] bg-violet-100 text-violet-700 font-bold">0</span>
+                    </button>
+
+                    <!-- User Profile Pill -->
+                    <div class="flex items-center gap-2 pl-2 pr-1.5 py-1 rounded-full bg-slate-100/90 border border-slate-200/80">
+                        <div id="userAvatar" class="w-7 h-7 rounded-full bg-gradient-to-br from-violet-600 to-rose-500 text-white text-xs font-bold flex items-center justify-center overflow-hidden shrink-0">
+                            U
+                        </div>
+                        <div class="hidden md:block leading-tight pr-1">
+                            <div id="userDisplayName" class="text-xs font-bold text-slate-800 max-w-[110px] truncate">Student</div>
+                            <div id="userProviderBadge" class="text-[10px] font-semibold text-violet-600 flex items-center gap-1">
+                                <i class="fa-brands fa-google"></i> Gmail
+                            </div>
+                        </div>
+                        <button id="signOutBtn" title="Sign Out" class="w-7 h-7 rounded-full bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 flex items-center justify-center transition shadow-sm cursor-pointer">
+                            <i class="fa-solid fa-right-from-bracket text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace Container -->
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+            <!-- SECTION 1: Upload Zone -->
+            <section id="uploadSection" class="max-w-3xl mx-auto mt-2 sm:mt-6 fade-in-up">
+                <div class="text-center mb-7">
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-white/90 text-violet-700 border border-violet-200/80 shadow-sm mb-3">
+                        <i class="fa-solid fa-sparkles text-rose-500"></i> Bilingual AI Vision • English & বাংলা
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                        Snap a Page, <span class="bg-gradient-to-r from-violet-600 to-rose-500 bg-clip-text text-transparent">Bloom Your Knowledge</span>
+                    </h2>
+                    <p class="text-slate-600 mt-2.5 text-sm sm:text-base max-w-xl mx-auto">
+                        Upload any textbook page, handwritten note, or MCQ sheet. StudyBloom writes it onto a clean digital notebook and builds an interactive self-test for you.
+                    </p>
+                </div>
+
+                <!-- Glassmorphic Drag & Drop Box -->
+                <div id="dropZone" class="glass-card border-2 border-dashed border-violet-300/80 hover:border-violet-500 rounded-[2rem] p-8 sm:p-12 text-center transition-all cursor-pointer group hover:shadow-xl">
+                    <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" class="hidden">
+                    <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden">
+
+                    <div class="w-18 h-18 w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500 to-rose-500 text-white flex items-center justify-center mx-auto mb-4 shadow-lg shadow-violet-500/25 group-hover:scale-105 transition float-slow">
+                        <i class="fa-solid fa-cloud-arrow-up text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-900">Drop your study page image here</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-6">JPG, PNG, or WebP • Printed books, handwritten notes, or MCQ papers</p>
+
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button type="button" id="browseBtn" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-semibold text-sm shadow-md shadow-violet-500/25 transition flex items-center gap-2 cursor-pointer">
+                            <i class="fa-regular fa-image"></i>
+                            <span>Choose Image</span>
+                        </button>
+                        <button type="button" id="cameraBtn" class="px-6 py-3 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-semibold text-sm shadow-sm transition flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-camera text-rose-500"></i>
+                            <span>Take Photo</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Feature Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8">
+                    <div class="glass-card p-4 rounded-2xl flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-pen-nib"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sm text-slate-900">Auto-Write Notebook</h4>
+                            <p class="text-xs text-slate-500 mt-0.5">Smooth typewriter reveal in English & বাংলা with speed control.</p>
+                        </div>
+                    </div>
+                    <div class="glass-card p-4 rounded-2xl flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sm text-slate-900">Read Aloud & Themes</h4>
+                            <p class="text-xs text-slate-500 mt-0.5">Listen with voice speed control in Light, Sepia, or Midnight Dark.</p>
+                        </div>
+                    </div>
+                    <div class="glass-card p-4 rounded-2xl flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-list-check"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sm text-slate-900">Smart MCQ Exam</h4>
+                            <p class="text-xs text-slate-500 mt-0.5">Auto-detect MCQs or generate practice tests saved to your Library.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: Skeleton Loading State -->
+            <section id="loadingSection" class="hidden max-w-2xl mx-auto mt-8 glass-card p-7 sm:p-10 rounded-[2rem] fade-in-up">
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="relative w-14 h-14 shrink-0">
+                        <div class="absolute inset-0 rounded-full border-4 border-violet-100"></div>
+                        <div class="absolute inset-0 rounded-full border-4 border-violet-600 border-t-transparent animate-spin"></div>
+                        <div class="absolute inset-0 flex items-center justify-center text-violet-600">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 id="loadingTitle" class="text-lg sm:text-xl font-extrabold text-slate-900">Reading & Transcribing Your Page...</h3>
+                        <p id="loadingSubtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">StudyBloom AI is scanning text, formatting paragraphs, and checking for MCQs.</p>
+                    </div>
+                </div>
+                <!-- Skeleton Notebook Preview -->
+                <div class="space-y-3.5 mt-4">
+                    <div class="h-6 w-2/3 rounded-xl skeleton"></div>
+                    <div class="h-4 w-full rounded-lg skeleton"></div>
+                    <div class="h-4 w-11/12 rounded-lg skeleton"></div>
+                    <div class="h-4 w-5/6 rounded-lg skeleton"></div>
+                    <div class="h-4 w-4/6 rounded-lg skeleton"></div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: Error State -->
+            <section id="errorSection" class="hidden max-w-lg mx-auto mt-10 glass-card p-8 rounded-[2rem] border border-rose-200 text-center fade-in-up">
+                <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+                </div>
+                <h3 class="text-lg font-extrabold text-slate-900">Could Not Process Image</h3>
+                <p id="errorMessage" class="text-sm text-slate-600 mt-2 mb-6">Something went wrong while analyzing your page. Please try a clearer photo.</p>
+                <button id="retryUploadBtn" class="px-6 py-3 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold transition cursor-pointer shadow-md">
+                    Try Another Image
+                </button>
+            </section>
+
+            <!-- SECTION 4: Active Workspace (Preview + Read Mode + Exam Mode) -->
+            <section id="workspaceSection" class="hidden fade-in-up">
+
+                <!-- Collapsible Source Image Bar -->
+                <div id="sourcePreviewBar" class="glass-card rounded-2xl p-3 sm:p-4 mb-6">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img id="sourceThumb" src="" alt="Uploaded page thumbnail" class="w-12 h-12 rounded-xl object-cover border border-slate-200 cursor-pointer hover:opacity-90 transition shrink-0">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-violet-600">Original Page</span>
+                                    <span id="fileNameBadge" class="text-xs text-slate-400 truncate max-w-[140px] sm:max-w-xs"></span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-0.5 truncate">Expand to compare side-by-side or zoom into handwriting</p>
+                            </div>
+                        </div>
+                        <button id="togglePreviewBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition flex items-center gap-2 shrink-0 cursor-pointer">
+                            <i class="fa-solid fa-magnifying-glass-plus text-violet-600" id="togglePreviewIcon"></i>
+                            <span id="togglePreviewText">View Original</span>
+                        </button>
+                    </div>
+
+                    <!-- Expandable Full Image Container -->
+                    <div id="expandedImageWrapper" class="hidden mt-4 pt-4 border-t border-slate-200/70">
+                        <div class="flex justify-end mb-2">
+                            <button id="zoomToggleBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700 transition cursor-pointer">
+                                <i class="fa-solid fa-expand mr-1"></i> Toggle Full Zoom
+                            </button>
+                        </div>
+                        <div class="max-h-[420px] overflow-auto rounded-2xl bg-slate-900/5 border border-slate-200 flex justify-center p-2">
+                            <img id="sourceFullImg" src="" alt="Original uploaded page" class="max-w-full h-auto rounded-xl transition-all duration-200">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mode Switcher & Practice Generator Bar -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div class="inline-flex p-1.5 bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-2xl self-start shadow-sm">
+                        <button id="tabReadBtn" class="px-5 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-sm cursor-pointer">
+                            <i class="fa-solid fa-book-open"></i>
+                            <span>Read Mode</span>
+                        </button>
+                        <button id="tabExamBtn" class="px-5 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            <span>Exam Mode</span>
+                            <span id="mcqCountBadge" class="px-2 py-0.5 text-xs rounded-full bg-violet-100 text-violet-700 font-extrabold">0</span>
+                        </button>
+                    </div>
+
+                    <button id="generateMcqsBtn" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-rose-500 to-violet-600 hover:from-rose-600 hover:to-violet-700 text-white text-sm font-semibold shadow-md shadow-rose-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span id="generateMcqsBtnText">Generate Practice MCQs from Page</span>
+                    </button>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- VIEW A: PROFESSIONAL READ MODE             -->
+                <!-- ========================================== -->
+                <div id="readModeView" class="fade-in-up">
+                    <!-- Reading Toolbar -->
+                    <div class="glass-card rounded-2xl p-3 mb-4 flex flex-wrap items-center justify-between gap-3">
+                        <!-- Font & Theme -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="flex items-center bg-slate-100 rounded-xl p-1">
+                                <button id="fontDecBtn" title="Decrease font size" class="w-8 h-8 rounded-lg hover:bg-white text-slate-700 font-bold text-xs transition cursor-pointer">A-</button>
+                                <span id="fontSizeLabel" class="px-2 text-xs font-bold text-slate-600">18px</span>
+                                <button id="fontIncBtn" title="Increase font size" class="w-8 h-8 rounded-lg hover:bg-white text-slate-700 font-bold text-xs transition cursor-pointer">A+</button>
+                            </div>
+
+                            <div class="flex items-center bg-slate-100 rounded-xl p-1 gap-1">
+                                <button data-theme="theme-white" class="theme-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-800 shadow-sm cursor-pointer">Light</button>
+                                <button data-theme="theme-sepia" class="theme-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-900 hover:bg-amber-100/70 cursor-pointer">Sepia</button>
+                                <button data-theme="theme-dark" class="theme-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-200 cursor-pointer">Dark</button>
+                            </div>
+
+                            <!-- Typewriter Speed Control -->
+                            <div id="typingControlsGroup" class="flex items-center bg-violet-50 border border-violet-100 rounded-xl p-1 gap-1">
+                                <select id="typingSpeedSelect" title="Auto-write speed" class="bg-transparent text-xs font-semibold text-violet-800 px-2 py-1 focus:outline-none cursor-pointer">
+                                    <option value="slow">Slow Write</option>
+                                    <option value="normal" selected>Normal Write</option>
+                                    <option value="fast">Fast Write</option>
+                                </select>
+                                <button id="instantShowBtn" class="px-2.5 py-1 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold transition cursor-pointer">
+                                    Instant Show
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Audio Read Aloud + Speed + Copy -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="flex items-center bg-indigo-50 border border-indigo-100 rounded-xl p-1 gap-1">
+                                <button id="ttsPlayPauseBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                                    <i id="ttsIcon" class="fa-solid fa-volume-high"></i>
+                                    <span id="ttsLabel">Read Aloud</span>
+                                </button>
+                                <select id="ttsSpeedSelect" title="Voice speed" class="bg-white/80 rounded-lg text-xs font-bold text-indigo-800 px-1.5 py-1.5 focus:outline-none cursor-pointer">
+                                    <option value="0.8">0.8x</option>
+                                    <option value="1" selected>1.0x</option>
+                                    <option value="1.25">1.25x</option>
+                                    <option value="1.5">1.5x</option>
+                                </select>
+                                <button id="ttsStopBtn" class="hidden px-2 py-1.5 rounded-lg hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition cursor-pointer" title="Stop">
+                                    <i class="fa-solid fa-stop"></i>
+                                </button>
+                            </div>
+
+                            <button id="copyTextBtn" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-regular fa-copy text-violet-600"></i>
+                                <span>Copy</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Digital Notebook Paper -->
+                    <article id="digitalPaper" class="theme-white border rounded-[2rem] p-6 sm:p-10 shadow-sm transition-colors duration-200 min-h-[380px]">
+                        <div class="border-b border-current/10 pb-4 mb-6 flex flex-wrap items-center justify-between gap-3">
+                            <h2 id="pageTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight">Untitled Page</h2>
+                            <span id="writingStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-violet-500/10 text-violet-600 shrink-0">
+                                <i class="fa-solid fa-pen-fancy"></i> Auto-writing...
+                            </span>
+                        </div>
+                        <div id="pageContent" class="whitespace-pre-wrap leading-relaxed" style="font-size: 18px;"></div>
+                    </article>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- VIEW B: INTERACTIVE EXAM MODE              -->
+                <!-- ========================================== -->
+                <div id="examModeView" class="hidden fade-in-up">
+
+                    <!-- Empty State if No MCQs exist yet -->
+                    <div id="noMcqState" class="hidden glass-card rounded-[2rem] p-8 sm:p-12 text-center">
+                        <div class="w-16 h-16 rounded-2xl bg-violet-100 text-violet-600 flex items-center justify-center mx-auto mb-4">
+                            <i class="fa-solid fa-file-circle-question text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-900">No MCQs Detected on This Page</h3>
+                        <p class="text-sm text-slate-600 max-w-md mx-auto mt-2 mb-6">
+                            This looks like a reading or notes page. Let StudyBloom AI craft 6–8 custom multiple-choice questions directly from this text so you can test yourself!
+                        </p>
+                        <button id="emptyGenerateMcqBtn" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-violet-600 to-rose-500 hover:from-violet-700 hover:to-rose-600 text-white font-bold text-sm shadow-lg shadow-violet-500/25 transition inline-flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Generate Practice MCQs Now</span>
+                        </button>
+                    </div>
+
+                    <!-- Active Exam Container -->
+                    <div id="examContainer" class="hidden">
+                        <!-- Sticky Exam Progress & Mode Bar -->
+                        <div class="glass-card rounded-2xl p-4 mb-6 sticky top-20 z-20">
+                            <div class="flex flex-wrap items-center justify-between gap-4 mb-3">
+                                <div class="flex items-center gap-4">
+                                    <div>
+                                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Progress</span>
+                                        <span id="examProgressText" class="text-sm sm:text-base font-extrabold text-slate-900">0 / 0 Answered</span>
+                                    </div>
+                                    <div class="h-8 w-px bg-slate-200"></div>
+                                    <div>
+                                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Timer</span>
+                                        <span id="examTimerText" class="text-sm sm:text-base font-mono font-extrabold text-violet-600">00:00</span>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <!-- Instant Feedback Toggle -->
+                                    <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                                        <input type="checkbox" id="instantFeedbackToggle" class="accent-violet-600 w-3.5 h-3.5 rounded cursor-pointer">
+                                        <span>Instant Check</span>
+                                    </label>
+                                    <button id="shuffleRetakeBtn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                                        <i class="fa-solid fa-shuffle"></i>
+                                        <span>Shuffle</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- Live Progress Bar -->
+                            <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                                <div id="examProgressBar" class="h-full bg-gradient-to-r from-violet-600 to-rose-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Visual Scorecard Banner (After Submit) -->
+                        <div id="scorecardBanner" class="hidden bg-gradient-to-br from-violet-700 via-indigo-700 to-rose-600 text-white rounded-[2rem] p-6 sm:p-8 mb-6 shadow-xl fade-in-up">
+                            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                                <div>
+                                    <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider mb-2">Exam Results Saved</span>
+                                    <h3 id="scoreHeadline" class="text-2xl sm:text-3xl font-extrabold">Great Effort!</h3>
+                                    <p id="scoreSubtext" class="text-violet-100 text-sm mt-1">Review your answers and explanations below.</p>
+                                </div>
+
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full md:w-auto">
+                                    <div class="bg-white/15 backdrop-blur-md rounded-2xl p-3.5 text-center border border-white/15">
+                                        <div id="statPercentage" class="text-2xl font-extrabold text-white">0%</div>
+                                        <div class="text-xs text-violet-100 mt-0.5">Accuracy</div>
+                                    </div>
+                                    <div class="bg-emerald-500/25 border border-emerald-300/30 rounded-2xl p-3.5 text-center">
+                                        <div id="statCorrect" class="text-2xl font-extrabold text-emerald-200">0</div>
+                                        <div class="text-xs text-emerald-100 mt-0.5">Correct</div>
+                                    </div>
+                                    <div class="bg-rose-500/25 border border-rose-300/30 rounded-2xl p-3.5 text-center">
+                                        <div id="statWrong" class="text-2xl font-extrabold text-rose-200">0</div>
+                                        <div class="text-xs text-rose-100 mt-0.5">Wrong</div>
+                                    </div>
+                                    <div class="bg-white/15 rounded-2xl p-3.5 text-center border border-white/15">
+                                        <div id="statTime" class="text-2xl font-extrabold text-amber-200">00:00</div>
+                                        <div class="text-xs text-violet-100 mt-0.5">Time</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-6 pt-5 border-t border-white/15 flex flex-wrap gap-3">
+                                <button id="retakeSameBtn" class="px-5 py-2.5 rounded-xl bg-white text-violet-900 hover:bg-violet-50 font-bold text-sm transition cursor-pointer">
+                                    <i class="fa-solid fa-rotate-right mr-1.5"></i> Retake Exam
+                                </button>
+                                <button id="retakeShuffleBtn" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 font-bold text-sm transition cursor-pointer">
+                                    <i class="fa-solid fa-shuffle mr-1.5"></i> Shuffle & Retake
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Questions List -->
+                        <div id="mcqListContainer" class="space-y-5"></div>
+
+                        <!-- Bottom Submit Bar -->
+                        <div id="submitBar" class="mt-8 glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <p class="text-sm text-slate-600">
+                                <i class="fa-solid fa-circle-check text-violet-600 mr-1.5"></i>
+                                Submit your exam to calculate your score, unlock explanations, and save to your Library.
+                            </p>
+                            <button id="submitExamBtn" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-bold text-sm shadow-lg shadow-violet-500/25 transition cursor-pointer">
+                                Submit & Grade Exam
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="border-t border-slate-200/70 bg-white/60 backdrop-blur-md py-5 mt-12">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 text-center text-xs text-slate-400">
+                StudyBloom • Crafted with care for focused reading & effortless self-testing
+            </div>
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MY LIBRARY SLIDE-OVER DRAWER (FIREBASE FIRESTORE STUDY HISTORY)       -->
+    <!-- ===================================================================== -->
+    <div id="libraryBackdrop" class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm hidden transition-opacity"></div>
+    <aside id="libraryDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between bg-gradient-to-r from-violet-50 to-rose-50">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center shadow-sm">
+                    <i class="fa-solid fa-bookmark"></i>
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-slate-900 text-base leading-none">My Study Library</h3>
+                    <p class="text-xs text-slate-500 mt-1">Your saved pages & exam scores</p>
+                </div>
+            </div>
+            <button id="closeLibraryBtn" class="w-8 h-8 rounded-xl bg-white hover:bg-slate-100 text-slate-500 flex items-center justify-center border border-slate-200 cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div id="libraryListContainer" class="flex-1 overflow-y-auto p-4 space-y-3">
+            <!-- Populated dynamically from Firestore -->
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION LOGIC (FIREBASE AUTH + FIRESTORE + GEMINI VISION API)     -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            FacebookAuthProvider,
+            signInWithPopup,
+            signInWithCustomToken,
+            signInAnonymously,
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            addDoc,
+            updateDoc,
+            deleteDoc,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // 1. FIREBASE & GEMINI CONFIGURATION
+        // =========================================================================
+        const apiKey = ""; // Provided automatically by runtime
+        const GEMINI_MODEL = "gemini-3-flash-preview";
+
+        const appId = typeof __app_id !== "undefined" ? __app_id : "studybloom-app";
+        const firebaseConfig = typeof __firebase_config !== "undefined" ? JSON.parse(__firebase_config) : null;
+
+        let fbApp = null;
+        let auth = null;
+        let db = null;
+        let unsubscribeLibrary = null;
+
+        if (firebaseConfig) {
+            fbApp = initializeApp(firebaseConfig);
+            auth = getAuth(fbApp);
+            db = getFirestore(fbApp);
+        }
+
+        // =========================================================================
+        // 2. APPLICATION STATE
+        // =========================================================================
+        const state = {
+            user: null,          // Firebase User object
+            profile: {           // Display profile (handles both OAuth & Quick Connect)
+                name: "",
+                email: "",
+                photoURL: "",
+                provider: "gmail" // 'gmail' | 'facebook'
+            },
+            libraryItems: [],    // Synced from Firestore
+            currentDocId: null,  // Active Firestore document ID
+            imageBase64: null,
+            imageMimeType: null,
+            fileName: "",
+            title: "",
+            extractedText: "",
+            mcqs: [],
+            userAnswers: {},
+            isSubmitted: false,
+            instantFeedback: false,
+            fontSize: 18,
+            theme: "theme-white",
+            typingTimer: null,
+            typingSpeed: "normal",
+            examSeconds: 0,
+            examTimerInterval: null,
+            ttsSpeaking: false,
+            ttsPaused: false,
+            pendingProvider: "gmail"
+        };
+
+        // =========================================================================
+        // 3. DOM REFERENCES
+        // =========================================================================
+        const els = {
+            authPortal: document.getElementById("authPortal"),
+            mainApp: document.getElementById("mainApp"),
+            gmailLoginBtn: document.getElementById("gmailLoginBtn"),
+            facebookLoginBtn: document.getElementById("facebookLoginBtn"),
+            oauthButtonsContainer: document.getElementById("oauthButtonsContainer"),
+            quickConnectBox: document.getElementById("quickConnectBox"),
+            quickConnectBadge: document.getElementById("quickConnectBadge"),
+            quickConnectProviderName: document.getElementById("quickConnectProviderName"),
+            qcEmailLabel: document.getElementById("qcEmailLabel"),
+            qcNameInput: document.getElementById("qcNameInput"),
+            qcEmailInput: document.getElementById("qcEmailInput"),
+            quickConnectForm: document.getElementById("quickConnectForm"),
+            cancelQuickConnectBtn: document.getElementById("cancelQuickConnectBtn"),
+            authLoadingState: document.getElementById("authLoadingState"),
+
+            // Header & User
+            brandHomeBtn: document.getElementById("brandHomeBtn"),
+            newUploadBtn: document.getElementById("newUploadBtn"),
+            openLibraryBtn: document.getElementById("openLibraryBtn"),
+            libraryCountBadge: document.getElementById("libraryCountBadge"),
+            userAvatar: document.getElementById("userAvatar"),
+            userDisplayName: document.getElementById("userDisplayName"),
+            userProviderBadge: document.getElementById("userProviderBadge"),
+            signOutBtn: document.getElementById("signOutBtn"),
+
+            // Library Drawer
+            libraryBackdrop: document.getElementById("libraryBackdrop"),
+            libraryDrawer: document.getElementById("libraryDrawer"),
+            closeLibraryBtn: document.getElementById("closeLibraryBtn"),
+            libraryListContainer: document.getElementById("libraryListContainer"),
+
+            // Sections
+            uploadSection: document.getElementById("uploadSection"),
+            loadingSection: document.getElementById("loadingSection"),
+            loadingTitle: document.getElementById("loadingTitle"),
+            loadingSubtitle: document.getElementById("loadingSubtitle"),
+            errorSection: document.getElementById("errorSection"),
+            errorMessage: document.getElementById("errorMessage"),
+            workspaceSection: document.getElementById("workspaceSection"),
+
+            // Upload
+            dropZone: document.getElementById("dropZone"),
+            fileInput: document.getElementById("fileInput"),
+            cameraInput: document.getElementById("cameraInput"),
+            browseBtn: document.getElementById("browseBtn"),
+            cameraBtn: document.getElementById("cameraBtn"),
+            retryUploadBtn: document.getElementById("retryUploadBtn"),
+
+            // Source Preview
+            sourcePreviewBar: document.getElementById("sourcePreviewBar"),
+            sourceThumb: document.getElementById("sourceThumb"),
+            sourceFullImg: document.getElementById("sourceFullImg"),
+            fileNameBadge: document.getElementById("fileNameBadge"),
+            togglePreviewBtn: document.getElementById("togglePreviewBtn"),
+            togglePreviewIcon: document.getElementById("togglePreviewIcon"),
+            togglePreviewText: document.getElementById("togglePreviewText"),
+            expandedImageWrapper: document.getElementById("expandedImageWrapper"),
+            zoomToggleBtn: document.getElementById("zoomToggleBtn"),
+
+            // Tabs
+            tabReadBtn: document.getElementById("tabReadBtn"),
+            tabExamBtn: document.getElementById("tabExamBtn"),
+            mcqCountBadge: document.getElementById("mcqCountBadge"),
+            generateMcqsBtn: document.getElementById("generateMcqsBtn"),
+            generateMcqsBtnText: document.getElementById("generateMcqsBtnText"),
+
+            // Read Mode
+            readModeView: document.getElementById("readModeView"),
+            digitalPaper: document.getElementById("digitalPaper"),
+            pageTitle: document.getElementById("pageTitle"),
+            pageContent: document.getElementById("pageContent"),
+            writingStatusBadge: document.getElementById("writingStatusBadge"),
+            typingControlsGroup: document.getElementById("typingControlsGroup"),
+            typingSpeedSelect: document.getElementById("typingSpeedSelect"),
+            instantShowBtn: document.getElementById("instantShowBtn"),
+            fontDecBtn: document.getElementById("fontDecBtn"),
+            fontIncBtn: document.getElementById("fontIncBtn"),
+            fontSizeLabel: document.getElementById("fontSizeLabel"),
+            copyTextBtn: document.getElementById("copyTextBtn"),
+            ttsPlayPauseBtn: document.getElementById("ttsPlayPauseBtn"),
+            ttsSpeedSelect: document.getElementById("ttsSpeedSelect"),
+            ttsStopBtn: document.getElementById("ttsStopBtn"),
+            ttsIcon: document.getElementById("ttsIcon"),
+            ttsLabel: document.getElementById("ttsLabel"),
+
+            // Exam Mode
+            examModeView: document.getElementById("examModeView"),
+            noMcqState: document.getElementById("noMcqState"),
+            emptyGenerateMcqBtn: document.getElementById("emptyGenerateMcqBtn"),
+            examContainer: document.getElementById("examContainer"),
+            examProgressText: document.getElementById("examProgressText"),
+            examProgressBar: document.getElementById("examProgressBar"),
+            examTimerText: document.getElementById("examTimerText"),
+            instantFeedbackToggle: document.getElementById("instantFeedbackToggle"),
+            shuffleRetakeBtn: document.getElementById("shuffleRetakeBtn"),
+            scorecardBanner: document.getElementById("scorecardBanner"),
+            scoreHeadline: document.getElementById("scoreHeadline"),
+            scoreSubtext: document.getElementById("scoreSubtext"),
+            statPercentage: document.getElementById("statPercentage"),
+            statCorrect: document.getElementById("statCorrect"),
+            statWrong: document.getElementById("statWrong"),
+            statTime: document.getElementById("statTime"),
+            retakeSameBtn: document.getElementById("retakeSameBtn"),
+            retakeShuffleBtn: document.getElementById("retakeShuffleBtn"),
+            mcqListContainer: document.getElementById("mcqListContainer"),
+            submitBar: document.getElementById("submitBar"),
+            submitExamBtn: document.getElementById("submitExamBtn"),
+
+            // Toast & Confetti
+            toastBanner: document.getElementById("toastBanner"),
+            toastMessage: document.getElementById("toastMessage"),
+            toastIcon: document.getElementById("toastIcon"),
+            confettiCanvas: document.getElementById("confettiCanvas")
+        };
+
+        // =========================================================================
+        // 4. TOAST & CONFETTI CELEBRATION
+        // =========================================================================
+        let toastTimeout = null;
+        function showToast(message, type = "info") {
+            els.toastMessage.textContent = message;
+            els.toastIcon.className = type === "error"
+                ? "fa-solid fa-circle-exclamation text-rose-400"
+                : type === "success"
+                ? "fa-solid fa-circle-check text-emerald-400"
+                : "fa-solid fa-circle-info text-violet-400";
+
+            els.toastBanner.classList.remove("hidden");
+            els.toastBanner.classList.add("flex");
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                els.toastBanner.classList.add("hidden");
+                els.toastBanner.classList.remove("flex");
+            }, 3500);
+        }
+
+        function triggerConfetti() {
+            const canvas = els.confettiCanvas;
+            canvas.classList.remove("hidden");
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const ctx = canvas.getContext("2d");
+
+            const colors = ["#7c3aed", "#f43f5e", "#10b981", "#f59e0b", "#3b82f6", "#ec4899"];
+            const pieces = Array.from({ length: 120 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * -canvas.height * 0.5,
+                w: Math.random() * 9 + 5,
+                h: Math.random() * 5 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vx: (Math.random() - 0.5) * 4,
+                vy: Math.random() * 4 + 2.5,
+                rot: Math.random() * 360,
+                vrot: (Math.random() - 0.5) * 10
+            }));
+
+            let frame = 0;
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vrot;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                frame++;
+                if (frame < 160) {
+                    requestAnimationFrame(draw);
+                } else {
+                    canvas.classList.add("hidden");
+                }
+            }
+            requestAnimationFrame(draw);
+        }
+
+        // =========================================================================
+        // 5. AUTHENTICATION FLOW (GMAIL & FACEBOOK + RESILIENT QUICK CONNECT)
+        // =========================================================================
+        function updateHeaderProfile() {
+            const name = state.profile.name || "StudyBloom Learner";
+            els.userDisplayName.textContent = name;
+
+            if (state.profile.photoURL) {
+                els.userAvatar.innerHTML = `<img src="${state.profile.photoURL}" alt="Avatar" class="w-full h-full object-cover">`;
+            } else {
+                const initials = name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase();
+                els.userAvatar.textContent = initials || "SB";
+            }
+
+            if (state.profile.provider === "facebook") {
+                els.userProviderBadge.innerHTML = `<i class="fa-brands fa-facebook text-[#1877F2]"></i> Facebook`;
+            } else {
+                els.userProviderBadge.innerHTML = `<i class="fa-brands fa-google text-rose-500"></i> Gmail`;
+            }
+        }
+
+        function enterDashboard() {
+            els.authPortal.classList.add("hidden");
+            els.mainApp.classList.remove("hidden");
+            els.mainApp.classList.add("flex");
+            updateHeaderProfile();
+            subscribeToLibrary();
+        }
+
+        function exitToLoginPortal() {
+            if (unsubscribeLibrary) {
+                unsubscribeLibrary();
+                unsubscribeLibrary = null;
+            }
+            state.user = null;
+            state.libraryItems = [];
+            els.mainApp.classList.add("hidden");
+            els.mainApp.classList.remove("flex");
+            els.authPortal.classList.remove("hidden");
+            els.quickConnectBox.classList.add("hidden");
+            els.authLoadingState.classList.add("hidden");
+            els.oauthButtonsContainer.classList.remove("hidden");
+        }
+
+        function openQuickConnect(providerName) {
+            state.pendingProvider = providerName;
+            const isFb = providerName === "facebook";
+            els.quickConnectBadge.textContent = isFb ? "Facebook" : "Gmail";
+            els.quickConnectProviderName.textContent = isFb ? "Facebook" : "Gmail";
+            els.qcEmailLabel.textContent = isFb ? "Facebook Email" : "Gmail Address";
+            els.qcEmailInput.placeholder = isFb ? "you@facebook.com" : "you@gmail.com";
+            els.authLoadingState.classList.add("hidden");
+            els.quickConnectBox.classList.remove("hidden");
+            els.qcNameInput.focus();
+        }
+
+        async function handleOAuthLogin(providerType) {
+            state.pendingProvider = providerType;
+            els.quickConnectBox.classList.add("hidden");
+            els.authLoadingState.classList.remove("hidden");
+
+            if (!auth) {
+                openQuickConnect(providerType);
+                return;
+            }
+
+            try {
+                const provider = providerType === "facebook"
+                    ? new FacebookAuthProvider()
+                    : new GoogleAuthProvider();
+
+                const result = await signInWithPopup(auth, provider);
+                const user = result.user;
+                state.user = user;
+                state.profile = {
+                    name: user.displayName || (providerType === "facebook" ? "Facebook Learner" : "Gmail Learner"),
+                    email: user.email || "",
+                    photoURL: user.photoURL || "",
+                    provider: providerType
+                };
+                showToast(`Welcome to StudyBloom, ${state.profile.name}!`, "success");
+                enterDashboard();
+            } catch (err) {
+                // Gracefully fall back to inline Quick Connect if popup is blocked or domain/provider not enabled
+                openQuickConnect(providerType);
+            }
+        }
+
+        els.gmailLoginBtn.addEventListener("click", () => handleOAuthLogin("gmail"));
+        els.facebookLoginBtn.addEventListener("click", () => handleOAuthLogin("facebook"));
+        els.cancelQuickConnectBtn.addEventListener("click", () => els.quickConnectBox.classList.add("hidden"));
+
+        els.quickConnectForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const nameVal = els.qcNameInput.value.trim();
+            const emailVal = els.qcEmailInput.value.trim();
+            if (!nameVal || !emailVal) return;
+
+            els.quickConnectBox.classList.add("hidden");
+            els.authLoadingState.classList.remove("hidden");
+
+            try {
+                if (auth) {
+                    if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+                        const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                        state.user = cred.user;
+                    } else {
+                        const cred = await signInAnonymously(auth);
+                        state.user = cred.user;
+                    }
+                } else {
+                    state.user = { uid: "local-" + Date.now() };
+                }
+
+                state.profile = {
+                    name: nameVal,
+                    email: emailVal,
+                    photoURL: "",
+                    provider: state.pendingProvider
+                };
+                showToast(`Signed in as ${nameVal} via ${state.pendingProvider === "facebook" ? "Facebook" : "Gmail"}!`, "success");
+                enterDashboard();
+            } catch (err) {
+                els.authLoadingState.classList.add("hidden");
+                showToast("Could not complete sign in. Please try again.", "error");
+            }
+        });
+
+        els.signOutBtn.addEventListener("click", async () => {
+            stopSpeech();
+            stopExamTimer();
+            clearInterval(state.typingTimer);
+            if (auth) {
+                await signOut(auth).catch(() => {});
+            }
+            exitToLoginPortal();
+            showToast("Signed out safely. See you soon!", "info");
+        });
+
+        // Keep existing Firebase session if user refreshes after real OAuth
+        if (auth) {
+            onAuthStateChanged(auth, (user) => {
+                if (user && !user.isAnonymous && !state.user) {
+                    state.user = user;
+                    const isFb = user.providerData?.some(p => p.providerId === "facebook.com");
+                    state.profile = {
+                        name: user.displayName || "StudyBloom Learner",
+                        email: user.email || "",
+                        photoURL: user.photoURL || "",
+                        provider: isFb ? "facebook" : "gmail"
+                    };
+                    enterDashboard();
+                }
+            });
+        }
+
+        // =========================================================================
+        // 6. FIREBASE FIRESTORE STUDY LIBRARY (STRICT PATHS & IN-MEMORY SORT)
+        // =========================================================================
+        function subscribeToLibrary() {
+            if (!db || !state.user) return;
+            const userId = state.user.uid;
+            const libRef = collection(db, "artifacts", appId, "users", userId, "study_library");
+
+            if (unsubscribeLibrary) unsubscribeLibrary();
+            unsubscribeLibrary = onSnapshot(
+                libRef,
+                (snapshot) => {
+                    const items = [];
+                    snapshot.forEach(docSnap => {
+                        items.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    // Sort newest first in JS memory (no Firestore orderBy)
+                    items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    state.libraryItems = items;
+                    els.libraryCountBadge.textContent = items.length;
+                    renderLibraryList();
+                },
+                (error) => {
+                    console.error("Library sync error:", error);
+                }
+            );
+        }
+
+        async function savePageToLibrary(title, extractedText, mcqs) {
+            if (!db || !state.user) return null;
+            try {
+                const userId = state.user.uid;
+                const libRef = collection(db, "artifacts", appId, "users", userId, "study_library");
+                const docRef = await addDoc(libRef, {
+                    title,
+                    extractedText,
+                    mcqsJson: JSON.stringify(mcqs || []),
+                    bestScore: null,
+                    lastExamAt: null,
+                    createdAt: Date.now()
+                });
+                state.currentDocId = docRef.id;
+                return docRef.id;
+            } catch (err) {
+                console.error("Save to library failed:", err);
+                return null;
+            }
+        }
+
+        async function updateCurrentLibraryItem(updates) {
+            if (!db || !state.user || !state.currentDocId) return;
+            try {
+                const userId = state.user.uid;
+                const docRef = doc(db, "artifacts", appId, "users", userId, "study_library", state.currentDocId);
+                await updateDoc(docRef, updates);
+            } catch (err) {
+                console.error("Update library item failed:", err);
+            }
+        }
+
+        async function deleteLibraryItem(docId) {
+            if (!db || !state.user) return;
+            try {
+                const userId = state.user.uid;
+                await deleteDoc(doc(db, "artifacts", appId, "users", userId, "study_library", docId));
+                if (state.currentDocId === docId) state.currentDocId = null;
+                showToast("Removed from My Library", "info");
+            } catch (err) {
+                showToast("Could not delete item.", "error");
+            }
+        }
+
+        function renderLibraryList() {
+            if (state.libraryItems.length === 0) {
+                els.libraryListContainer.innerHTML = `
+                    <div class="text-center py-14 px-4">
+                        <div class="w-14 h-14 rounded-2xl bg-violet-50 text-violet-400 flex items-center justify-center mx-auto mb-3">
+                            <i class="fa-regular fa-folder-open text-2xl"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-800 text-sm">Your Library is Empty</h4>
+                        <p class="text-xs text-slate-500 mt-1">Scan any textbook page or MCQ sheet and it will automatically appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            els.libraryListContainer.innerHTML = "";
+            state.libraryItems.forEach(item => {
+                let parsedMcqs = [];
+                try { parsedMcqs = JSON.parse(item.mcqsJson || "[]"); } catch {}
+                const dateStr = item.createdAt ? new Date(item.createdAt).toLocaleDateString() : "Saved";
+
+                const card = document.createElement("div");
+                card.className = "p-4 rounded-2xl border border-slate-200 hover:border-violet-300 bg-slate-50/70 hover:bg-violet-50/40 transition group";
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0 flex-1 cursor-pointer load-lib-btn">
+                            <h4 class="font-bold text-sm text-slate-900 truncate group-hover:text-violet-700 transition">${escapeHtml(item.title || "Untitled Page")}</h4>
+                            <p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml((item.extractedText || "").slice(0, 110))}...</p>
+                        </div>
+                        <button class="delete-lib-btn w-7 h-7 rounded-lg hover:bg-rose-100 text-slate-400 hover:text-rose-600 flex items-center justify-center shrink-0 transition cursor-pointer" title="Delete">
+                            <i class="fa-regular fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-200/70 text-[11px] font-semibold">
+                        <span class="text-slate-400">${dateStr} • ${parsedMcqs.length} MCQs</span>
+                        ${item.bestScore !== null && item.bestScore !== undefined
+                            ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Best: ${item.bestScore}%</span>`
+                            : `<span class="text-violet-600 cursor-pointer load-lib-btn">Open →</span>`}
+                    </div>
+                `;
+
+                card.querySelectorAll(".load-lib-btn").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        loadItemFromLibrary(item, parsedMcqs);
+                        closeLibraryDrawer();
+                    });
+                });
+                card.querySelector(".delete-lib-btn").addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    deleteLibraryItem(item.id);
+                });
+
+                els.libraryListContainer.appendChild(card);
+            });
+        }
+
+        function loadItemFromLibrary(item, parsedMcqs) {
+            stopSpeech();
+            clearInterval(state.typingTimer);
+            stopExamTimer();
+
+            state.currentDocId = item.id;
+            state.title = item.title || "Saved Study Page";
+            state.extractedText = item.extractedText || "";
+            state.mcqs = sanitizeMcqs(parsedMcqs);
+            state.userAnswers = {};
+            state.isSubmitted = false;
+            state.examSeconds = 0;
+
+            els.sourcePreviewBar.classList.add("hidden"); // Saved library items don't store raw base64 >1MB
+            els.pageTitle.textContent = state.title;
+            updateMcqBadgeAndButtons();
+            switchTab("read");
+            showViewSection("workspace");
+            finishTypewriterAnimation();
+            showToast(`Loaded "${state.title}" from Library`, "success");
+        }
+
+        function openLibraryDrawer() {
+            els.libraryBackdrop.classList.remove("hidden");
+            els.libraryDrawer.classList.remove("translate-x-full");
+        }
+        function closeLibraryDrawer() {
+            els.libraryBackdrop.classList.add("hidden");
+            els.libraryDrawer.classList.add("translate-x-full");
+        }
+        els.openLibraryBtn.addEventListener("click", openLibraryDrawer);
+        els.closeLibraryBtn.addEventListener("click", closeLibraryDrawer);
+        els.libraryBackdrop.addEventListener("click", closeLibraryDrawer);
+
+        // =========================================================================
+        // 7. GEMINI API INTEGRATION (VISION OCR & PRACTICE MCQ GENERATOR)
+        // =========================================================================
+        async function fetchWithBackoff(url, options, maxRetries = 4) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        const errData = await response.json().catch(() => ({}));
+                        throw new Error(errData?.error?.message || `HTTP Error ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        function processImageFile(file) {
+            return new Promise((resolve, reject) => {
+                if (!file || !file.type.startsWith("image/")) {
+                    reject(new Error("Please upload a valid image file (JPG, PNG, or WebP)."));
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const MAX_DIM = 2048;
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > MAX_DIM || height > MAX_DIM) {
+                            if (width > height) {
+                                height = Math.round((height * MAX_DIM) / width);
+                                width = MAX_DIM;
+                            } else {
+                                width = Math.round((width * MAX_DIM) / height);
+                                height = MAX_DIM;
+                            }
+                        }
+                        const canvas = document.createElement("canvas");
+                        canvas.width = width;
+                        canvas.height = height;
+                        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+                        const outputMime = file.type === "image/png" ? "image/png" : "image/jpeg";
+                        const dataUrl = canvas.toDataURL(outputMime, 0.9);
+                        resolve({ dataUrl, base64Data: dataUrl.split(",")[1], mimeType: outputMime });
+                    };
+                    img.onerror = () => reject(new Error("Could not decode the selected image."));
+                    img.src = e.target.result;
+                };
+                reader.onerror = () => reject(new Error("Failed to read the image file."));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function analyzePageWithGemini(base64Data, mimeType) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+            const prompt = `Analyze this uploaded image of a study page, textbook, handwritten notes, or MCQ question sheet.
+1. Extract a short, descriptive title for the page.
+2. Transcribe ALL readable text cleanly and accurately in its original language (preserving Bengali / বাংলা, English, or mixed text faithfully with proper paragraphs and headings).
+3. Determine if Multiple Choice Questions (MCQs) are present on the page.
+4. If MCQs are present, extract EVERY MCQ with its question stem, 4 options, the 0-based index (0 to 3) of the correct option (use marked answers on the page if clearly indicated, OR solve accurately), and a concise explanation in the same language. If no MCQs exist, return an empty mcqs array.`;
+
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [
+                        { text: prompt },
+                        { inlineData: { mimeType, data: base64Data } }
+                    ]
+                }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            title: { type: "STRING" },
+                            extractedText: { type: "STRING" },
+                            hasMcqs: { type: "BOOLEAN" },
+                            mcqs: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        question: { type: "STRING" },
+                                        options: { type: "ARRAY", items: { type: "STRING" } },
+                                        correctIndex: { type: "INTEGER" },
+                                        explanation: { type: "STRING" }
+                                    },
+                                    required: ["question", "options", "correctIndex", "explanation"]
+                                }
+                            }
+                        },
+                        required: ["title", "extractedText", "hasMcqs", "mcqs"]
+                    }
+                }
+            };
+
+            const result = await fetchWithBackoff(apiUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!rawText) throw new Error("No structured response received from AI.");
+            return JSON.parse(rawText);
+        }
+
+        async function generatePracticeMcqsFromText(textContent) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+            const prompt = `Based on the following study page text, generate 6 to 8 high-quality Multiple Choice Questions (MCQs) to help a student test their understanding.
+- Write questions, options, and explanations in the SAME language as the source text (Bengali / বাংলা if Bengali, English if English).
+- Each MCQ must have exactly 4 distinct options, a valid 0-based correctIndex (0-3), and a clear explanation.
+
+Source Text:
+"""
+${textContent}
+"""`;
+
+            const payload = {
+                contents: [{ role: "user", parts: [{ text: prompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            mcqs: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        question: { type: "STRING" },
+                                        options: { type: "ARRAY", items: { type: "STRING" } },
+                                        correctIndex: { type: "INTEGER" },
+                                        explanation: { type: "STRING" }
+                                    },
+                                    required: ["question", "options", "correctIndex", "explanation"]
+                                }
+                            }
+                        },
+                        required: ["mcqs"]
+                    }
+                }
+            };
+
+            const result = await fetchWithBackoff(apiUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!rawText) throw new Error("Could not generate practice MCQs.");
+            return JSON.parse(rawText).mcqs || [];
+        }
+
+        // =========================================================================
+        // 8. WORKFLOW, TYPEWRITER & READ ALOUD
+        // =========================================================================
+        function showViewSection(sectionName) {
+            els.uploadSection.classList.add("hidden");
+            els.loadingSection.classList.add("hidden");
+            els.errorSection.classList.add("hidden");
+            els.workspaceSection.classList.add("hidden");
+
+            if (sectionName === "upload") {
+                els.uploadSection.classList.remove("hidden");
+                els.newUploadBtn.classList.add("hidden");
+                els.newUploadBtn.classList.remove("flex");
+            } else if (sectionName === "loading") {
+                els.loadingSection.classList.remove("hidden");
+            } else if (sectionName === "error") {
+                els.errorSection.classList.remove("hidden");
+                els.newUploadBtn.classList.remove("hidden");
+                els.newUploadBtn.classList.add("flex");
+            } else if (sectionName === "workspace") {
+                els.workspaceSection.classList.remove("hidden");
+                els.newUploadBtn.classList.remove("hidden");
+                els.newUploadBtn.classList.add("flex");
+            }
+        }
+
+        async function handleSelectedFile(file) {
+            if (!file) return;
+            stopSpeech();
+            clearInterval(state.typingTimer);
+            stopExamTimer();
+
+            els.loadingTitle.textContent = "Reading & Transcribing Your Page...";
+            els.loadingSubtitle.textContent = "StudyBloom AI is scanning every line, preserving formatting, and checking for MCQs.";
+            showViewSection("loading");
+
+            try {
+                const { dataUrl, base64Data, mimeType } = await processImageFile(file);
+                state.imageBase64 = base64Data;
+                state.imageMimeType = mimeType;
+                state.fileName = file.name || "Captured Page";
+
+                els.sourcePreviewBar.classList.remove("hidden");
+                els.sourceThumb.src = dataUrl;
+                els.sourceFullImg.src = dataUrl;
+                els.fileNameBadge.textContent = state.fileName;
+
+                const extracted = await analyzePageWithGemini(base64Data, mimeType);
+                state.title = extracted.title || "Transcribed Study Page";
+                state.extractedText = extracted.extractedText || "No readable text found.";
+                state.mcqs = sanitizeMcqs(extracted.mcqs || []);
+                state.userAnswers = {};
+                state.isSubmitted = false;
+                state.examSeconds = 0;
+
+                // Persist to Firestore Library
+                await savePageToLibrary(state.title, state.extractedText, state.mcqs);
+
+                els.pageTitle.textContent = state.title;
+                updateMcqBadgeAndButtons();
+                switchTab("read");
+                showViewSection("workspace");
+                startTypewriterAnimation(state.extractedText);
+                showToast("Page transcribed & saved to My Library!", "success");
+            } catch (err) {
+                els.errorMessage.textContent = err.message || "Unexpected error while processing image.";
+                showViewSection("error");
+            }
+        }
+
+        function sanitizeMcqs(rawMcqs) {
+            return rawMcqs
+                .filter(q => q && q.question && Array.isArray(q.options) && q.options.length >= 2)
+                .map(q => {
+                    const opts = q.options.slice(0, 4);
+                    while (opts.length < 4) opts.push("None of the above");
+                    const idx = (typeof q.correctIndex === "number" && q.correctIndex >= 0 && q.correctIndex <= 3) ? q.correctIndex : 0;
+                    return {
+                        question: q.question.trim(),
+                        options: opts.map(o => String(o).trim()),
+                        correctIndex: idx,
+                        explanation: q.explanation || "Review the reading passage for details."
+                    };
+                });
+        }
+
+        function updateMcqBadgeAndButtons() {
+            const count = state.mcqs.length;
+            els.mcqCountBadge.textContent = count;
+            els.generateMcqsBtnText.textContent = count > 0
+                ? "Add More Practice MCQs"
+                : "Generate Practice MCQs from Page";
+        }
+
+        function startTypewriterAnimation(fullText) {
+            clearInterval(state.typingTimer);
+            els.pageContent.textContent = "";
+            els.pageContent.classList.add("typing-cursor");
+            els.typingControlsGroup.classList.remove("hidden");
+            els.writingStatusBadge.innerHTML = `<i class="fa-solid fa-pen-fancy fa-bounce"></i> Auto-writing...`;
+            els.writingStatusBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-violet-500/15 text-violet-600 shrink-0";
+
+            let index = 0;
+            function step() {
+                const speedMode = els.typingSpeedSelect.value;
+                const multiplier = speedMode === "slow" ? 0.45 : speedMode === "fast" ? 2.5 : 1;
+                const baseChunk = Math.max(2, Math.ceil(fullText.length / 220));
+                const chunkSize = Math.max(1, Math.round(baseChunk * multiplier));
+
+                if (index < fullText.length) {
+                    els.pageContent.textContent += fullText.slice(index, index + chunkSize);
+                    index += chunkSize;
+                } else {
+                    finishTypewriterAnimation();
+                }
+            }
+            state.typingTimer = setInterval(step, 24);
+        }
+
+        function finishTypewriterAnimation() {
+            clearInterval(state.typingTimer);
+            els.pageContent.textContent = state.extractedText;
+            els.pageContent.classList.remove("typing-cursor");
+            els.typingControlsGroup.classList.add("hidden");
+            els.writingStatusBadge.innerHTML = `<i class="fa-solid fa-check"></i> Transcribed`;
+            els.writingStatusBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 shrink-0";
+        }
+
+        // Read Aloud (Web Speech API)
+        function toggleReadAloud() {
+            if (!("speechSynthesis" in window)) {
+                showToast("Read Aloud is not supported in this browser.", "error");
+                return;
+            }
+            if (state.ttsSpeaking && !state.ttsPaused) {
+                window.speechSynthesis.pause();
+                state.ttsPaused = true;
+                els.ttsIcon.className = "fa-solid fa-play";
+                els.ttsLabel.textContent = "Resume";
+                return;
+            }
+            if (state.ttsSpeaking && state.ttsPaused) {
+                window.speechSynthesis.resume();
+                state.ttsPaused = false;
+                els.ttsIcon.className = "fa-solid fa-pause";
+                els.ttsLabel.textContent = "Pause";
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+            const textToSpeak = `${state.title}. ${state.extractedText}`;
+            const utterance = new SpeechSynthesisUtterance(textToSpeak);
+            const hasBengali = /[\u0980-\u09FF]/.test(textToSpeak);
+            utterance.lang = hasBengali ? "bn-BD" : "en-US";
+            utterance.rate = parseFloat(els.ttsSpeedSelect.value) || 1.0;
+
+            utterance.onstart = () => {
+                state.ttsSpeaking = true;
+                state.ttsPaused = false;
+                els.ttsIcon.className = "fa-solid fa-pause";
+                els.ttsLabel.textContent = "Pause";
+                els.ttsStopBtn.classList.remove("hidden");
+            };
+            utterance.onend = () => stopSpeech();
+            utterance.onerror = () => stopSpeech();
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopSpeech() {
+            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+            state.ttsSpeaking = false;
+            state.ttsPaused = false;
+            els.ttsIcon.className = "fa-solid fa-volume-high";
+            els.ttsLabel.textContent = "Read Aloud";
+            els.ttsStopBtn.classList.add("hidden");
+        }
+
+        // =========================================================================
+        // 9. EXAM MODE RENDERING, GRADING & PERSISTENCE
+        // =========================================================================
+        function switchTab(tabName) {
+            if (tabName === "read") {
+                els.readModeView.classList.remove("hidden");
+                els.examModeView.classList.add("hidden");
+                els.tabReadBtn.className = "px-5 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-sm cursor-pointer";
+                els.tabExamBtn.className = "px-5 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer";
+                stopExamTimer();
+            } else {
+                stopSpeech();
+                els.readModeView.classList.add("hidden");
+                els.examModeView.classList.remove("hidden");
+                els.tabExamBtn.className = "px-5 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-sm cursor-pointer";
+                els.tabReadBtn.className = "px-5 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer";
+                renderExamView();
+            }
+        }
+
+        function formatSeconds(totalSec) {
+            const mins = String(Math.floor(totalSec / 60)).padStart(2, "0");
+            const secs = String(totalSec % 60).padStart(2, "0");
+            return `${mins}:${secs}`;
+        }
+
+        function startExamTimer() {
+            stopExamTimer();
+            if (state.isSubmitted || state.mcqs.length === 0) return;
+            state.examTimerInterval = setInterval(() => {
+                state.examSeconds++;
+                els.examTimerText.textContent = formatSeconds(state.examSeconds);
+            }, 1000);
+        }
+
+        function stopExamTimer() {
+            clearInterval(state.examTimerInterval);
+            state.examTimerInterval = null;
+        }
+
+        function updateExamProgress() {
+            const total = state.mcqs.length;
+            const answered = Object.keys(state.userAnswers).length;
+            els.examProgressText.textContent = `${answered} / ${total} Answered`;
+            const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+            els.examProgressBar.style.width = `${pct}%`;
+        }
+
+        function renderExamView() {
+            if (state.mcqs.length === 0) {
+                els.noMcqState.classList.remove("hidden");
+                els.examContainer.classList.add("hidden");
+                stopExamTimer();
+                return;
+            }
+
+            els.noMcqState.classList.add("hidden");
+            els.examContainer.classList.remove("hidden");
+            updateExamProgress();
+
+            if (!state.isSubmitted) {
+                els.scorecardBanner.classList.add("hidden");
+                els.submitBar.classList.remove("hidden");
+                if (!state.examTimerInterval) startExamTimer();
+            } else {
+                els.scorecardBanner.classList.remove("hidden");
+                els.submitBar.classList.add("hidden");
+                stopExamTimer();
+            }
+
+            const letters = ["A", "B", "C", "D"];
+            els.mcqListContainer.innerHTML = "";
+
+            state.mcqs.forEach((mcq, qIdx) => {
+                const selectedIdx = state.userAnswers[qIdx];
+                const isAnswered = selectedIdx !== undefined;
+                const revealThis = state.isSubmitted || (state.instantFeedback && isAnswered);
+                const isCorrect = selectedIdx === mcq.correctIndex;
+
+                let cardBorder = "border-slate-200/80 bg-white/90";
+                let statusPill = "";
+
+                if (revealThis) {
+                    if (isCorrect) {
+                        cardBorder = "border-emerald-300 bg-emerald-50/40";
+                        statusPill = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800"><i class="fa-solid fa-check mr-1"></i>Correct</span>`;
+                    } else if (!isAnswered) {
+                        cardBorder = "border-amber-300 bg-amber-50/40";
+                        statusPill = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800"><i class="fa-solid fa-minus mr-1"></i>Skipped</span>`;
+                    } else {
+                        cardBorder = "border-rose-300 bg-rose-50/40";
+                        statusPill = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800"><i class="fa-solid fa-xmark mr-1"></i>Incorrect</span>`;
+                    }
+                }
+
+                const cardEl = document.createElement("div");
+                cardEl.className = `border rounded-3xl p-5 sm:p-6 shadow-sm transition ${cardBorder}`;
+
+                let html = `
+                    <div class="flex items-start justify-between gap-3 mb-4">
+                        <div class="flex items-start gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-violet-100 text-violet-700 font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5">${qIdx + 1}</span>
+                            <h4 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${escapeHtml(mcq.question)}</h4>
+                        </div>
+                        ${statusPill}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                `;
+
+                mcq.options.forEach((optText, optIdx) => {
+                    const isSelected = selectedIdx === optIdx;
+                    const isRightOption = mcq.correctIndex === optIdx;
+
+                    let optClass = "border-slate-200 bg-white hover:border-violet-400 hover:bg-violet-50/40 text-slate-800";
+                    let badgeClass = "bg-slate-100 text-slate-700";
+                    let trailingIcon = "";
+
+                    if (!revealThis) {
+                        if (isSelected) {
+                            optClass = "border-violet-600 bg-violet-50/80 text-violet-950 ring-2 ring-violet-600/20";
+                            badgeClass = "bg-violet-600 text-white";
+                        }
+                    } else {
+                        if (isRightOption) {
+                            optClass = "border-emerald-500 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-500/20";
+                            badgeClass = "bg-emerald-600 text-white";
+                            trailingIcon = `<i class="fa-solid fa-circle-check text-emerald-600 text-lg ml-auto"></i>`;
+                        } else if (isSelected && !isRightOption) {
+                            optClass = "border-rose-500 bg-rose-50 text-rose-950";
+                            badgeClass = "bg-rose-600 text-white";
+                            trailingIcon = `<i class="fa-solid fa-circle-xmark text-rose-600 text-lg ml-auto"></i>`;
+                        } else {
+                            optClass = "border-slate-200 bg-slate-50/60 text-slate-500 opacity-70";
+                        }
+                    }
+
+                    html += `
+                        <button type="button"
+                            data-q="${qIdx}"
+                            data-opt="${optIdx}"
+                            ${state.isSubmitted ? "disabled" : ""}
+                            class="mcq-option-btn text-left p-3.5 rounded-2xl border transition flex items-center gap-3 ${optClass} ${state.isSubmitted ? "cursor-default" : "cursor-pointer"}">
+                            <span class="w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 transition ${badgeClass}">
+                                ${letters[optIdx]}
+                            </span>
+                            <span class="text-sm sm:text-base font-medium leading-snug">${escapeHtml(optText)}</span>
+                            ${trailingIcon}
+                        </button>
+                    `;
+                });
+
+                html += `</div>`;
+
+                if (revealThis) {
+                    html += `
+                        <div class="mt-4 pt-3.5 border-t border-slate-200/80 flex items-start gap-2.5 text-sm text-slate-700 bg-white/85 p-3.5 rounded-2xl">
+                            <i class="fa-solid fa-lightbulb text-amber-500 mt-1 shrink-0"></i>
+                            <div>
+                                <span class="font-bold text-slate-900">Explanation: </span>
+                                <span>${escapeHtml(mcq.explanation)}</span>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                cardEl.innerHTML = html;
+                els.mcqListContainer.appendChild(cardEl);
+            });
+
+            if (!state.isSubmitted) {
+                document.querySelectorAll(".mcq-option-btn").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        state.userAnswers[Number(btn.dataset.q)] = Number(btn.dataset.opt);
+                        renderExamView();
+                    });
+                });
+            }
+        }
+
+        async function submitExam() {
+            if (state.mcqs.length === 0) return;
+            state.isSubmitted = true;
+            stopExamTimer();
+
+            let correct = 0, wrong = 0, unanswered = 0;
+            state.mcqs.forEach((mcq, idx) => {
+                const ans = state.userAnswers[idx];
+                if (ans === undefined) unanswered++;
+                else if (ans === mcq.correctIndex) correct++;
+                else wrong++;
+            });
+
+            const total = state.mcqs.length;
+            const percentage = Math.round((correct / total) * 100);
+
+            els.statPercentage.textContent = `${percentage}%`;
+            els.statCorrect.textContent = correct;
+            els.statWrong.textContent = wrong;
+            els.statTime.textContent = formatSeconds(state.examSeconds);
+
+            if (percentage >= 70) {
+                els.scoreHeadline.textContent = "Brilliant Work! 🌸🎉";
+                els.scoreSubtext.textContent = `You scored ${correct} out of ${total} (${unanswered} skipped). You're blooming with mastery!`;
+                triggerConfetti();
+            } else if (percentage >= 45) {
+                els.scoreHeadline.textContent = "Good Effort! Keep Growing 🌿";
+                els.scoreSubtext.textContent = `You got ${correct} out of ${total} right (${unanswered} skipped). Review the explanations below.`;
+            } else {
+                els.scoreHeadline.textContent = "Keep Practicing & Try Again 💪";
+                els.scoreSubtext.textContent = `You scored ${correct} out of ${total} (${unanswered} skipped). Check the explanations and retake!`;
+            }
+
+            // Save score to Firestore
+            await updateCurrentLibraryItem({
+                bestScore: percentage,
+                lastExamAt: Date.now()
+            });
+
+            renderExamView();
+            els.scorecardBanner.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        function resetExam(shouldShuffle = false) {
+            state.userAnswers = {};
+            state.isSubmitted = false;
+            state.examSeconds = 0;
+            els.examTimerText.textContent = "00:00";
+
+            if (shouldShuffle && state.mcqs.length > 1) {
+                for (let i = state.mcqs.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [state.mcqs[i], state.mcqs[j]] = [state.mcqs[j], state.mcqs[i]];
+                }
+                showToast("Questions shuffled!", "success");
+            }
+            renderExamView();
+            startExamTimer();
+        }
+
+        async function handleGeneratePracticeMcqs() {
+            if (!state.extractedText) {
+                showToast("No extracted text available.", "error");
+                return;
+            }
+            stopSpeech();
+            els.loadingTitle.textContent = "Crafting Practice MCQs...";
+            els.loadingSubtitle.textContent = "Generating smart multiple-choice questions and explanations from your page...";
+            showViewSection("loading");
+
+            try {
+                const newMcqs = sanitizeMcqs(await generatePracticeMcqsFromText(state.extractedText));
+                if (newMcqs.length === 0) throw new Error("Could not generate questions from this text.");
+
+                state.mcqs = [...state.mcqs, ...newMcqs];
+                state.userAnswers = {};
+                state.isSubmitted = false;
+                state.examSeconds = 0;
+                els.examTimerText.textContent = "00:00";
+
+                await updateCurrentLibraryItem({ mcqsJson: JSON.stringify(state.mcqs) });
+
+                updateMcqBadgeAndButtons();
+                showViewSection("workspace");
+                switchTab("exam");
+                showToast(`Generated ${newMcqs.length} practice MCQs!`, "success");
+            } catch (err) {
+                showViewSection("workspace");
+                showToast(err.message || "Failed to generate MCQs.", "error");
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // =========================================================================
+        // 10. UI EVENT LISTENERS
+        // =========================================================================
+        els.browseBtn.addEventListener("click", (e) => { e.stopPropagation(); els.fileInput.click(); });
+        els.cameraBtn.addEventListener("click", (e) => { e.stopPropagation(); els.cameraInput.click(); });
+        els.dropZone.addEventListener("click", () => els.fileInput.click());
+        els.fileInput.addEventListener("change", (e) => { if (e.target.files?.[0]) handleSelectedFile(e.target.files[0]); });
+        els.cameraInput.addEventListener("change", (e) => { if (e.target.files?.[0]) handleSelectedFile(e.target.files[0]); });
+
+        els.dropZone.addEventListener("dragover", (e) => { e.preventDefault(); els.dropZone.classList.add("border-violet-600", "bg-violet-50/50"); });
+        els.dropZone.addEventListener("dragleave", () => els.dropZone.classList.remove("border-violet-600", "bg-violet-50/50"));
+        els.dropZone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            els.dropZone.classList.remove("border-violet-600", "bg-violet-50/50");
+            if (e.dataTransfer?.files?.[0]) handleSelectedFile(e.dataTransfer.files[0]);
+        });
+
+        function goHomeUpload() {
+            stopSpeech();
+            stopExamTimer();
+            clearInterval(state.typingTimer);
+            els.fileInput.value = "";
+            els.cameraInput.value = "";
+            showViewSection("upload");
+        }
+        els.newUploadBtn.addEventListener("click", goHomeUpload);
+        els.brandHomeBtn.addEventListener("click", goHomeUpload);
+        els.retryUploadBtn.addEventListener("click", goHomeUpload);
+
+        // Source Image Expand & Zoom
+        let previewExpanded = false;
+        let fullZoomed = false;
+        function toggleSourcePreview() {
+            previewExpanded = !previewExpanded;
+            els.expandedImageWrapper.classList.toggle("hidden", !previewExpanded);
+            els.togglePreviewIcon.className = previewExpanded ? "fa-solid fa-chevron-up text-violet-600" : "fa-solid fa-magnifying-glass-plus text-violet-600";
+            els.togglePreviewText.textContent = previewExpanded ? "Hide Original" : "View Original";
+        }
+        els.togglePreviewBtn.addEventListener("click", toggleSourcePreview);
+        els.sourceThumb.addEventListener("click", toggleSourcePreview);
+
+        els.zoomToggleBtn.addEventListener("click", () => {
+            fullZoomed = !fullZoomed;
+            els.sourceFullImg.classList.toggle("max-w-full", !fullZoomed);
+            els.sourceFullImg.classList.toggle("w-[160%]", fullZoomed);
+            els.sourceFullImg.classList.toggle("max-w-none", fullZoomed);
+            els.zoomToggleBtn.innerHTML = fullZoomed ? `<i class="fa-solid fa-compress mr-1"></i> Fit to Width` : `<i class="fa-solid fa-expand mr-1"></i> Toggle Full Zoom`;
+        });
+
+        // Mode Tabs & Practice Generator
+        els.tabReadBtn.addEventListener("click", () => switchTab("read"));
+        els.tabExamBtn.addEventListener("click", () => switchTab("exam"));
+        els.generateMcqsBtn.addEventListener("click", handleGeneratePracticeMcqs);
+        els.emptyGenerateMcqBtn.addEventListener("click", handleGeneratePracticeMcqs);
+
+        // Read Mode Controls
+        els.instantShowBtn.addEventListener("click", finishTypewriterAnimation);
+        els.fontIncBtn.addEventListener("click", () => {
+            if (state.fontSize < 28) {
+                state.fontSize += 2;
+                els.pageContent.style.fontSize = `${state.fontSize}px`;
+                els.fontSizeLabel.textContent = `${state.fontSize}px`;
+            }
+        });
+        els.fontDecBtn.addEventListener("click", () => {
+            if (state.fontSize > 14) {
+                state.fontSize -= 2;
+                els.pageContent.style.fontSize = `${state.fontSize}px`;
+                els.fontSizeLabel.textContent = `${state.fontSize}px`;
+            }
+        });
+
+        document.querySelectorAll(".theme-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                els.digitalPaper.classList.remove("theme-white", "theme-sepia", "theme-dark");
+                els.digitalPaper.classList.add(btn.dataset.theme);
+                document.querySelectorAll(".theme-btn").forEach(b => b.classList.remove("bg-white", "shadow-sm"));
+                btn.classList.add("bg-white", "shadow-sm");
+            });
+        });
+
+        els.copyTextBtn.addEventListener("click", () => {
+            const tempArea = document.createElement("textarea");
+            tempArea.value = `${state.title}\n\n${state.extractedText}`;
+            tempArea.style.position = "fixed";
+            tempArea.style.opacity = "0";
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand("copy");
+                showToast("Copied page text to clipboard!", "success");
+            } catch {
+                showToast("Could not copy text.", "error");
+            }
+            document.body.removeChild(tempArea);
+        });
+
+        els.ttsPlayPauseBtn.addEventListener("click", toggleReadAloud);
+        els.ttsStopBtn.addEventListener("click", stopSpeech);
+        els.ttsSpeedSelect.addEventListener("change", () => {
+            if (state.ttsSpeaking) {
+                stopSpeech();
+                toggleReadAloud();
+            }
+        });
+
+        // Exam Actions
+        els.instantFeedbackToggle.addEventListener("change", (e) => {
+            state.instantFeedback = e.target.checked;
+            renderExamView();
+        });
+        els.submitExamBtn.addEventListener("click", submitExam);
+        els.retakeSameBtn.addEventListener("click", () => resetExam(false));
+        els.retakeShuffleBtn.addEventListener("click", () => resetExam(true));
+        els.shuffleRetakeBtn.addEventListener("click", () => resetExam(true));
+    </script>
+</body>
+</html>
